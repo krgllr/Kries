@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kries</title>
+  <style>
+    :root{
+      --blue:#0b4ea2;
+      --light:#eef6ff;
+      --white:#ffffff;
+      --text:#12345c;
+      --muted:#5f84b3;
+      --danger:#d7263d;
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:linear-gradient(180deg,#dcebff,#f8fbff);
+      color:var(--text);
+      min-height:100vh;
+    }
+
+    .wrap{
+      max-width:760px;
+      margin:0 auto;
+      padding:18px;
+    }
+
+    .card{
+      background:var(--white);
+      border-radius:24px;
+      padding:24px;
+      box-shadow:0 14px 40px rgba(11,78,162,.12);
+      margin-top:20px;
+    }
+
+    h1,h2,h3{
+      margin-top:0;
+      color:var(--blue);
+      text-align:center;
+    }
+
+    .sub{
+      text-align:center;
+      color:var(--muted);
+      margin-top:-4px;
+      margin-bottom:18px;
+    }
+
+    label{
+      display:block;
+      font-weight:bold;
+      margin-top:10px;
+    }
+
+    input, textarea{
+      width:100%;
+      padding:14px;
+      border:2px solid #cfe1ff;
+      border-radius:14px;
+      font-size:16px;
+      margin-top:8px;
+      margin-bottom:12px;
+      box-sizing:border-box;
+    }
+
+    textarea{
+      min-height:140px;
+      resize:vertical;
+    }
+
+    button{
+      border:none;
+      border-radius:14px;
+      padding:14px 18px;
+      font-size:16px;
+      font-weight:700;
+      cursor:pointer;
+      background:var(--blue);
+      color:white;
+      margin:6px;
+    }
+
+    button.secondary{
+      background:#dcecff;
+      color:var(--blue);
+    }
+
+    button.danger{
+      background:var(--danger);
+      color:white;
+    }
+
+    .center{
+      text-align:center;
+    }
+
+    .hidden{
+      display:none;
+    }
+
+    .word-box{
+      font-size:34px;
+      font-weight:900;
+      text-align:center;
+      color:var(--blue);
+      margin:22px 0;
+      min-height:44px;
+      word-break:break-word;
+    }
+
+    .timer{
+      font-size:56px;
+      font-weight:900;
+      text-align:center;
+      color:var(--blue);
+      margin:16px 0;
+    }
+
+    .player-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:14px;
+    }
+
+    .vote-btn{
+      width:100%;
+      margin:0;
+    }
+
+    .info{
+      background:#f4f9ff;
+      border:2px solid #d9eaff;
+      border-radius:16px;
+      padding:14px;
+      margin-top:12px;
+    }
+
+    .tag{
+      display:inline-block;
+      padding:8px 12px;
+      border-radius:999px;
+      background:#e8f2ff;
+      color:var(--blue);
+      font-weight:700;
+      margin-bottom:12px;
+    }
+
+    .result-big{
+      font-size:42px;
+      font-weight:900;
+      text-align:center;
+      color:var(--danger);
+      margin:20px 0;
+    }
+
+    .small{
+      color:var(--muted);
+      font-size:14px;
+      text-align:center;
+    }
+
+    .kries-tag{
+      text-align:center;
+      font-size:28px;
+      font-weight:900;
+      color:var(--danger);
+      margin-top:10px;
+    }
+
+    @media (max-width:640px){
+      .player-grid{
+        grid-template-columns:1fr;
+      }
+      .word-box{
+        font-size:28px;
+      }
+      .timer{
+        font-size:44px;
+      }
+      .result-big{
+        font-size:32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <section id="screen-home" class="card">
+      <h1>Kries</h1>
+      <div class="sub">Bir kişiye farklı kelime gelir. Bakalım Kries kim?</div>
+      <div class="center">
+        <button onclick="showScreen('admin')">Başla</button>
+      </div>
+    </section>
+
+    <section id="screen-admin" class="card hidden">
+      <h2>Admin Panel</h2>
+      <div class="sub">Şifreyi gir, oyuncu isimlerini yaz ve oyunu oluştur.</div>
+
+      <label>Admin şifresi</label>
+      <input id="adminPass" type="password" placeholder="Şifre">
+
+      <label>Oyuncu isimleri (her satıra 1 isim, en az 3 kişi)</label>
+      <textarea id="playerNames" placeholder="Kerem&#10;Atahan&#10;Ahmet&#10;Mehmet"></textarea>
+
+      <div class="info">
+        <strong>Kelimeler:</strong><br>
+        Araba, İnsan, Havalimanı, Oyun, Park, Basketbol Sahası, Futbol Sahası, Video Oyunu, Su, Toprak, Yastık, Otopark, AVM
+      </div>
+
+      <div class="center">
+        <button onclick="startGame()">Oyunu Oluştur</button>
+        <button class="secondary" onclick="showScreen('home')">Ana Menü</button>
+      </div>
+    </section>
+
+    <section id="screen-reveal" class="card hidden">
+      <h2 id="revealTitle">Oyuncu</h2>
+      <div class="sub" id="revealHint">Sıra bu oyuncuda.</div>
+      <div class="word-box" id="wordBox">Hazır olduğunda göster</div>
+      <div id="kriesBox" class="kries-tag hidden">Sen Kries'sin</div>
+      <div class="center">
+        <button id="readyBtn" onclick="showWord()">Hazırsa Tıkla</button>
+        <button id="nextPlayerBtn" class="secondary hidden" onclick="nextPlayer()">Sonraki Oyuncu</button>
+      </div>
+    </section>
+
+    <section id="screen-timer" class="card hidden">
+      <h2>Oyun Başladı</h2>
+      <div class="sub">Konuşun, birbirinizi anlamaya çalışın.</div>
+      <div class="timer" id="mainTimer">05:00</div>
+      <div class="center">
+        <button onclick="goVote()">Oylamaya Geç</button>
+      </div>
+    </section>
+
+    <section id="screen-vote" class="card hidden">
+      <h2 id="voteTitle">Oyuncu Oyluyor</h2>
+      <div class="sub">K
